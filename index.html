@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoot Your Bolt</title>
+<meta name="theme-color" content="#1f1b4d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231f1b4d'/%3E%3Cg transform='rotate(-45 50 50)' fill='%23ff5a3c'%3E%3Crect x='14' y='46' width='62' height='8'/%3E%3Cpolygon points='74,34 98,50 74,66 80,50'/%3E%3Cpolygon points='14,46 30,46 22,28 6,28'/%3E%3Cpolygon points='14,54 30,54 22,72 6,72'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1b4d;--deep:#15123a;--ink:#fff;--soft:#c9c5f0;--hot:#ff5a3c;--hot2:#ff7a5f;--ok:#7be0b0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:16px 18px 40px;min-height:100%;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;gap:10px}
+header svg{width:40px;height:40px;flex:none}
+header h1{font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:.5px;margin:0;flex:1;text-transform:uppercase}
+.gear{background:none;border:0;color:var(--soft);font-size:15px;padding:10px;min-height:44px;cursor:pointer;text-decoration:underline}
+.card-no{display:flex;align-items:baseline;gap:10px;font-weight:600;color:var(--soft)}
+.card-no b{font:400 56px/1 Anton,Impact,sans-serif;color:var(--ink)}
+.view{display:none;flex-direction:column;gap:14px}
+.view.on{display:flex}
+h2{font:400 44px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:10px 0 0}
+p{margin:0;color:var(--soft)}
+button,.btn{font:800 20px/1.1 Inter,system-ui,sans-serif;border:0;border-radius:16px;min-height:64px;padding:14px 18px;cursor:pointer;color:var(--ink);background:#3a3480;width:100%;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:active{transform:scale(.98)}
+.big{background:var(--hot);font:400 34px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;min-height:96px}
+.clip{min-height:84px;font-size:24px;background:#fff;color:var(--deep)}
+.clip.playing{background:var(--hot);color:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.stop{background:#3a3480}
+.reveal{background:transparent;border:3px solid var(--hot);color:var(--hot2)}
+.status{min-height:24px;font-weight:600;color:var(--soft);text-align:center}
+.status.err{color:#ffb4a6}
+.answer{background:#fff;color:var(--deep);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.answer .artist{font-weight:800;font-size:18px;color:#5a54a8;text-transform:uppercase;letter-spacing:.3px}
+.answer .title{font:400 38px/1.05 Anton,Impact,sans-serif}
+.answer .year{font:400 64px/1 Anton,Impact,sans-serif;color:var(--hot)}
+.answer small{color:#6b6790}
+.next{display:flex;gap:10px}
+.next input{flex:1;font:600 20px Inter,sans-serif;border-radius:14px;border:0;padding:0 14px;min-height:56px}
+.next button{width:auto;min-height:56px;padding:0 22px}
+.panel{background:var(--deep);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel h3{margin:0;font-size:18px}
+label{font-weight:600;font-size:15px;color:var(--soft);display:flex;flex-direction:column;gap:6px}
+select,input[type=text]{font:16px Inter,sans-serif;border-radius:12px;border:0;padding:12px;min-height:48px;width:100%}
+input[type=range]{width:100%;min-height:44px}
+code{background:#fff;color:var(--deep);border-radius:8px;padding:8px 10px;display:block;overflow-wrap:anywhere;font-size:15px}
+.small{min-height:48px;font-size:16px;font-weight:600}
+a{color:var(--hot2)}
+ol{margin:0;padding-left:22px;color:var(--soft)}
+ol li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-45 50 50)" fill="#ff5a3c"><rect x="14" y="46" width="62" height="8"/><polygon points="74,34 98,50 74,66 80,50"/><polygon points="14,46 30,46 22,28 6,28"/><polygon points="14,54 30,54 22,72 6,72"/></g></svg>
+    <h1>Shoot Your Bolt</h1>
+    <button class="gear" id="gearBtn" type="button" style="width:auto">Settings</button>
+  </header>
+
+  <div class="card-no" id="cardNo" hidden>Card <b id="cardNum"></b></div>
+
+  <!-- First time: no Spotify Client ID yet -->
+  <section class="view" id="vSetup">
+    <h2>One-time setup</h2>
+    <p>This page needs a Spotify Client ID. Follow the setup guide, then paste it here.</p>
+    <label>Your Redirect URI (copy this into Spotify)
+      <code id="redirectShow"></code>
+    </label>
+    <button class="small" type="button" id="copyRedirect">Copy Redirect URI</button>
+    <label>Spotify Client ID
+      <input type="text" id="clientIn" autocomplete="off" spellcheck="false" placeholder="32 letters and numbers">
+    </label>
+    <button class="big" type="button" id="saveClient">Save</button>
+  </section>
+
+  <!-- Not logged in -->
+  <section class="view" id="vLogin">
+    <h2>Log in to Spotify</h2>
+    <p>Log in once with the Premium account. This phone stays logged in after that.</p>
+    <button class="big" type="button" id="loginBtn">Log in with Spotify</button>
+  </section>
+
+  <!-- No card scanned -->
+  <section class="view" id="vHome">
+    <h2>Scan a card</h2>
+    <p>Point this phone's camera at the QR code on a song card. Or type the card number.</p>
+    <form class="next" data-go><input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Card number" aria-label="Card number"><button type="submit">Go</button></form>
+    <a class="btn small" href="cards.html">Print the cards</a>
+  </section>
+
+  <!-- The ritual -->
+  <section class="view" id="vReady">
+    <h2>Are you ready to play?</h2>
+    <p>Ask the table. Wait for the answer.</p>
+    <button class="big" type="button" id="readyBtn">Shoot your bolt!</button>
+  </section>
+
+  <!-- DJ controls -->
+  <section class="view" id="vPlay">
+    <button class="clip" type="button" data-ms="1000">1 second</button>
+    <button class="clip" type="button" data-ms="10000">10 seconds</button>
+    <button class="clip" type="button" data-ms="0">Full song</button>
+    <div class="row">
+      <button class="stop" type="button" id="stopBtn">Stop</button>
+      <button class="reveal" type="button" id="revealBtn">Reveal</button>
+    </div>
+    <div class="answer" id="answer" hidden>
+      <div class="artist" id="aArtist"></div>
+      <div class="title" id="aTitle"></div>
+      <div class="year" id="aYear"></div>
+      <small id="aSpotify"></small>
+    </div>
+    <div id="nextBox" hidden>
+      <p style="margin-bottom:8px">Next song: scan the next card with the camera, or type its number.</p>
+      <form class="next" data-go><input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Card number" aria-label="Next card number"><button type="submit">Go</button></form>
+    </div>
+  </section>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <!-- Speaker help -->
+  <section class="panel" id="noDevice" hidden>
+    <h3>Spotify isn't awake on this phone</h3>
+    <ol>
+      <li>Open the Spotify app on this phone (or the speaker you want to use).</li>
+      <li>Play any song for a second, then pause it.</li>
+      <li>Come back here and press the button again.</li>
+    </ol>
+    <a class="btn small" href="spotify:">Open Spotify</a>
+  </section>
+
+  <!-- Settings -->
+  <section class="panel" id="settings" hidden>
+    <h3>Settings</h3>
+    <label>Play songs on
+      <select id="deviceSel"><option value="">Automatic (this phone's Spotify app)</option></select>
+    </label>
+    <button class="small" type="button" id="refreshDev">Find speakers again</button>
+    <label>Clip timing: stop <span id="lagShow"></span> ms early
+      <input type="range" id="lag" min="0" max="800" step="25">
+    </label>
+    <p style="font-size:14px">If the 1 second clip runs long, slide right. If it gets cut short, slide left.</p>
+    <a class="btn small" href="cards.html">Print the cards</a>
+    <button class="small" type="button" id="logoutBtn">Log out of Spotify</button>
+    <button class="small" type="button" id="resetClient">Change Spotify Client ID</button>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const { LS, api, ApiError } = SYB;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let songs = [], song = null, track = null, stopTimer = null, busy = false;
+  let sdkPlayer = null, sdkDeviceId = null, sdkWatch = null;
+
+  function show(id) {
+    for (const v of document.querySelectorAll('.view')) v.classList.toggle('on', v.id === id);
+  }
+  function status(msg, err) { const s = $('status'); s.textContent = msg || ''; s.classList.toggle('err', !!err); }
+
+  function cardFromUrl() {
+    const q = new URLSearchParams(location.search);
+    const c = q.get('c') || q.get('card') || location.hash.replace('#', '');
+    return c && /^\d+$/.test(c) ? String(parseInt(c, 10)) : null;
+  }
+
+  function goCard(n) {
+    n = String(parseInt(n, 10));
+    if (n === 'NaN') return;
+    history.pushState(null, '', SYB.BASE + '?c=' + n);
+    openCard(n);
+  }
+
+  async function openCard(n) {
+    clearTimeout(stopTimer);
+    $('answer').hidden = true; $('nextBox').hidden = true; $('noDevice').hidden = true;
+    for (const b of document.querySelectorAll('.clip')) b.classList.remove('playing');
+    track = null; song = null; status('');
+    if (!n) { $('cardNo').hidden = true; show('vHome'); return; }
+    $('cardNum').textContent = n.padStart(3, '0');
+    $('cardNo').hidden = false;
+    song = songs.find(s => s.card === n);
+    if (!song) { show('vHome'); status('Card ' + n + ' is not in the song list.', true); return; }
+    show('vReady');
+    // Look the song up quietly in the background, without showing anything about it.
+    SYB.resolve(song).then(t => { if (song && song.card === n) track = t; }).catch(e => status(e.message, true));
+  }
+
+  // ---------- Speakers ----------
+  async function devices() {
+    const j = await api('/me/player/devices');
+    return (j && j.devices) || [];
+  }
+  async function pickDevice() {
+    const list = await devices();
+    const want = LS.get('device', '');
+    if (want === 'browser' && sdkDeviceId) return { id: sdkDeviceId, name: 'this browser', sdk: true };
+    let d = list.find(x => x.id === want);
+    if (!d && want) d = list.find(x => x.name === LS.get('deviceName', ''));
+    if (!d) d = list.find(x => x.is_active && x.id !== sdkDeviceId);
+    if (!d) d = list.find(x => x.type === 'Smartphone');
+    if (!d) d = list.find(x => x.id !== sdkDeviceId);
+    if (!d && sdkDeviceId) return { id: sdkDeviceId, name: 'this browser', sdk: true };
+    if (!d) return null;
+    return { id: d.id, name: d.name, sdk: d.id === sdkDeviceId };
+  }
+  async function fillDevices() {
+    const sel = $('deviceSel');
+    const want = LS.get('device', '');
+    let list = [];
+    try { list = await devices(); } catch (e) {}
+    sel.innerHTML = '<option value="">Automatic (this phone\'s Spotify app)</option>';
+    if (sdkDeviceId) sel.add(new Option('This browser', 'browser'));
+    for (const d of list) if (d.id !== sdkDeviceId) sel.add(new Option(d.name + ' (' + d.type + ')', d.id));
+    if (want && ![...sel.options].some(o => o.value === want)) sel.add(new Option((LS.get('deviceName', '') || 'Saved speaker') + ' (asleep)', want));
+    sel.value = want;
+  }
+
+  // ---------- Playing ----------
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function pause(dev) {
+    clearTimeout(stopTimer);
+    for (const b of document.querySelectorAll('.clip')) b.classList.remove('playing');
+    try {
+      if (dev && dev.sdk && sdkPlayer) await sdkPlayer.pause();
+      else await api('/me/player/pause' + (dev ? '?device_id=' + dev.id : ''), { method: 'PUT' });
+    } catch (e) { /* already paused */ }
+  }
+
+  let currentDev = null;
+  async function play(ms, btn) {
+    if (busy) return;
+    busy = true;
+    clearTimeout(stopTimer);
+    if (sdkWatch) { sdkPlayer && sdkPlayer.removeListener('player_state_changed', sdkWatch); sdkWatch = null; }
+    for (const b of document.querySelectorAll('.clip')) b.classList.remove('playing');
+    $('noDevice').hidden = true;
+    try {
+      if (sdkPlayer && sdkPlayer.activateElement) sdkPlayer.activateElement();
+      status('Getting ready...');
+      if (!track) track = await SYB.resolve(song);
+      const dev = await pickDevice();
+      if (!dev) { $('noDevice').hidden = false; status(''); return; }
+      currentDev = dev;
+      const pos = Math.round((song.skip || 0) * 1000);
+      const lag = LS.get('lag', 250);
+      if (dev.sdk) {
+        // Playing inside this browser: the player tells us exactly when sound starts.
+        const startAt = new Promise(res => {
+          sdkWatch = s => { if (s && !s.paused && s.track_window && s.position >= pos) res(s.position - pos); };
+          sdkPlayer.addListener('player_state_changed', sdkWatch);
+        });
+        await api('/me/player/play?device_id=' + dev.id, { method: 'PUT', body: { uris: [track.uri], position_ms: pos } });
+        btn.classList.add('playing');
+        status(ms ? 'Playing...' : 'Playing the full song');
+        if (ms) {
+          const already = await Promise.race([startAt, sleep(5000).then(() => 0)]);
+          stopTimer = setTimeout(() => { pause(dev); status('Stopped'); }, Math.max(0, ms - already - Math.min(lag, 150)));
+        }
+        return;
+      }
+      // Playing on the Spotify app: start, watch for the sound to begin, then pause on time.
+      try {
+        await api('/me/player/play?device_id=' + dev.id, { method: 'PUT', body: { uris: [track.uri], position_ms: pos } });
+      } catch (e) {
+        if (e.status === 404) { $('noDevice').hidden = false; status(''); return; }
+        throw e;
+      }
+      btn.classList.add('playing');
+      status(ms ? 'Playing...' : 'Playing the full song on ' + dev.name);
+      api('/me/player/repeat?state=off&device_id=' + dev.id, { method: 'PUT' }).catch(() => {});
+      if (!ms) return;
+      const t0 = Date.now();
+      let started = null;
+      while (Date.now() - t0 < 6000) {
+        const a = Date.now();
+        let s = null;
+        try { s = await api('/me/player?market=from_token'); } catch (e) {}
+        const rtt = Date.now() - a;
+        const item = s && s.item;
+        const same = item && (item.uri === track.uri || item.id === track.id || (item.linked_from && item.linked_from.uri === track.uri));
+        if (s && s.is_playing && (same || Date.now() - t0 > 1500) && s.progress_ms >= pos) {
+          const heard = Math.max(0, s.progress_ms - pos);
+          started = Date.now() - heard - rtt / 2;
+          break;
+        }
+        await sleep(80);
+      }
+      if (!started) started = Date.now();
+      const wait = started + ms - Date.now() - lag;
+      stopTimer = setTimeout(() => { pause(dev); status('Stopped'); }, Math.max(0, wait));
+    } catch (e) {
+      handleError(e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  function handleError(e) {
+    if (e instanceof ApiError && e.status === 403 && /premium/i.test(e.reason + e.message)) status('This Spotify account needs Premium to play songs.', true);
+    else if (e instanceof ApiError && e.status === 403) status('Spotify refused: ' + e.message + '. Is this Spotify account added under User Management in the Spotify app settings?', true);
+    else status(e.message || String(e), true);
+  }
+
+  // ---------- Browser player (computers only) ----------
+  function loadSdk() {
+    if (isMobile) return;
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      sdkPlayer = new Spotify.Player({ name: 'Shoot Your Bolt (browser)', volume: 0.9, getOAuthToken: cb => SYB.token().then(cb).catch(() => {}) });
+      sdkPlayer.addListener('ready', ({ device_id }) => { sdkDeviceId = device_id; fillDevices(); });
+      sdkPlayer.addListener('not_ready', () => { sdkDeviceId = null; });
+      sdkPlayer.connect();
+    };
+    const s = document.createElement('script');
+    s.src = 'https://sdk.scdn.co/spotify-player.js';
+    document.body.appendChild(s);
+  }
+
+  // ---------- Wiring ----------
+  for (const b of document.querySelectorAll('.clip')) b.addEventListener('click', () => play(+b.dataset.ms, b));
+  $('stopBtn').addEventListener('click', () => { pause(currentDev); status('Stopped'); });
+  $('revealBtn').addEventListener('click', () => {
+    if (!song) return;
+    $('aArtist').textContent = song.artist;
+    $('aTitle').textContent = song.title;
+    $('aYear').textContent = song.year;
+    $('aSpotify').textContent = track ? 'Spotify played: ' + track.name + ' by ' + track.artists.map(a => a.name).join(', ') : '';
+    $('answer').hidden = false; $('nextBox').hidden = false;
+    $('answer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('readyBtn').addEventListener('click', () => {
+    if (sdkPlayer && sdkPlayer.activateElement) sdkPlayer.activateElement();
+    show('vPlay');
+  });
+  for (const f of document.querySelectorAll('[data-go]')) f.addEventListener('submit', ev => {
+    ev.preventDefault(); const i = f.querySelector('input'); goCard(i.value); i.value = '';
+  });
+  window.addEventListener('popstate', () => openCard(cardFromUrl()));
+
+  $('gearBtn').addEventListener('click', () => {
+    const p = $('settings'); p.hidden = !p.hidden;
+    if (!p.hidden) { if (SYB.loggedIn()) fillDevices(); p.scrollIntoView({ behavior: 'smooth' }); }
+  });
+  $('deviceSel').addEventListener('change', e => {
+    LS.set('device', e.target.value);
+    LS.set('deviceName', e.target.value ? e.target.selectedOptions[0].text.replace(/ \(.*$/, '') : '');
+  });
+  $('refreshDev').addEventListener('click', fillDevices);
+  $('lag').value = LS.get('lag', 250); $('lagShow').textContent = $('lag').value;
+  $('lag').addEventListener('input', e => { LS.set('lag', +e.target.value); $('lagShow').textContent = e.target.value; });
+  $('logoutBtn').addEventListener('click', () => { SYB.logout(); location.reload(); });
+  $('resetClient').addEventListener('click', () => { LS.del('client'); SYB.logout(); $('clientIn').value = SYB.clientId(); show('vSetup'); $('settings').hidden = true; });
+  $('redirectShow').textContent = SYB.REDIRECT;
+  $('copyRedirect').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(SYB.REDIRECT); status('Copied'); } catch (e) { status('Press and hold the address above to copy it.'); }
+  });
+  $('saveClient').addEventListener('click', () => {
+    const v = $('clientIn').value.trim();
+    if (!/^[0-9a-f]{32}$/i.test(v)) { status('That doesn\'t look like a Client ID. It is 32 letters and numbers.', true); return; }
+    LS.set('client', v); status(''); start();
+  });
+  $('loginBtn').addEventListener('click', () => SYB.login(location.search));
+
+  async function start() {
+    try {
+      if (!SYB.clientId()) { show('vSetup'); return; }
+      const ret = await SYB.handleRedirect();
+      if (ret !== null) history.replaceState(null, '', SYB.BASE + ret);
+      if (!SYB.loggedIn()) { show('vLogin'); return; }
+      songs = await SYB.loadSongs();
+      loadSdk();
+      openCard(cardFromUrl());
+    } catch (e) {
+      status(e.message || String(e), true);
+      if (!SYB.loggedIn() && SYB.clientId()) show('vLogin');
+    }
+  }
+  start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoot Your Bolt cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1b4d;--hot:#ff5a3c;--ink:#15123a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:#e9e7f7;color:var(--ink)}
+.controls{background:var(--bg);color:#fff;padding:20px}
+.controls .in{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.controls h1{font:400 36px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+.controls p{margin:0;color:#c9c5f0;max-width:70ch}
+.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;color:#c9c5f0}
+label.chk{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+input[type=text],select{font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:0;min-height:44px}
+input[type=checkbox]{width:22px;height:22px}
+button,.btn{font:800 17px Inter,sans-serif;border:0;border-radius:12px;min-height:48px;padding:0 20px;cursor:pointer;background:var(--hot);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+button.alt,.btn.alt{background:#3a3480}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{font-weight:600;color:#ffd0c6}
+.check{max-width:1000px;margin:20px auto;padding:0 20px}
+.check table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+.check td,.check th{padding:8px 10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+.check .bad{color:#c0261b;font-weight:600}
+.check textarea{width:100%;height:160px;font:13px ui-monospace,monospace;margin-top:10px}
+.sheets{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 0 60px}
+.sheet{background:#fff;box-shadow:0 2px 12px #0003;display:grid;justify-content:center;align-content:center;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;position:relative;overflow:hidden}
+.sheet.a4{width:210mm;height:297mm}
+.sheet.letter{width:215.9mm;height:279.4mm}
+.sheet .tag{position:absolute;top:3mm;left:0;right:0;text-align:center;font-size:8pt;color:#999}
+.c{width:63mm;height:88mm;outline:.2mm dashed #bbb;outline-offset:-.1mm;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.front{justify-content:space-between;padding:5mm 4mm 4mm}
+.front .logo{display:flex;align-items:center;gap:2mm}
+.front .logo svg{width:11mm;height:11mm}
+.front .name{font:400 15pt/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.3pt;color:var(--bg)}
+.front .qr{width:44mm;height:44mm}
+.front .qr svg{width:100%;height:100%;display:block}
+.front .num{font:400 13pt/1 Anton,Impact,sans-serif;color:var(--hot);letter-spacing:1pt}
+.front .band{position:absolute;left:0;right:0;bottom:0;height:2.5mm;background:var(--bg)}
+.back{justify-content:center;text-align:center;padding:6mm 5mm;gap:3mm;background:#fff}
+.back .num{position:absolute;top:4mm;left:0;right:0;font:400 10pt/1 Anton,Impact,sans-serif;color:#999;letter-spacing:1pt}
+.back .artist{font:800 11pt/1.15 Inter,sans-serif;text-transform:uppercase;color:#5a54a8}
+.back .year{font:400 40pt/1 Anton,Impact,sans-serif;color:var(--hot)}
+.back .title{font:400 17pt/1.1 Anton,Impact,sans-serif;color:var(--ink)}
+.back .bolt{position:absolute;bottom:3mm;width:8mm;height:8mm;opacity:.35}
+.empty{outline:none}
+@page{margin:0}
+@media print{
+  body{background:#fff}
+  .controls,.check{display:none}
+  .sheets{padding:0;gap:0}
+  .sheet{box-shadow:none;break-after:page;page-break-after:always}
+  .sheet .tag{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:900px){.sheets{zoom:.45}}
+</style>
+</head>
+<body>
+<section class="controls">
+  <div class="in">
+    <h1>Print the song cards</h1>
+    <p>Cards are playing-card size (63 x 88 mm), 9 to a page. Every front page is followed by its back page. Print double-sided, flip on the long edge, at 100% size (turn off "fit to page"). Print one test sheet first and hold it up to a light to check the fronts and backs line up.</p>
+    <div class="opts">
+      <label>Paper<select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+      <label>Cards (for example 1-20 or 21-40)<input type="text" id="range" placeholder="All cards" size="14"></label>
+      <label class="chk"><input type="checkbox" id="mirror" checked>Mirror backs for long-edge flip</label>
+      <button type="button" id="printBtn">Print</button>
+      <a class="btn alt" href="./">Back to the player</a>
+    </div>
+    <details>
+      <summary style="cursor:pointer;color:#c9c5f0;min-height:44px;display:flex;align-items:center">More options</summary>
+      <div class="opts" style="margin-top:8px">
+        <label style="flex:1">Web address the QR codes open<input type="text" id="base" style="width:100%"></label>
+        <button type="button" class="alt" id="checkBtn">Check songs on Spotify</button>
+      </div>
+    </details>
+    <div id="msg" role="status"></div>
+  </div>
+</section>
+<section class="check" id="check" hidden></section>
+<div class="sheets" id="sheets"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const BOLT = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-45 50 50)" fill="#ff5a3c"><rect x="14" y="46" width="62" height="8"/><polygon points="74,34 98,50 74,66 80,50"/><polygon points="14,46 30,46 22,28 6,28"/><polygon points="14,54 30,54 22,72 6,72"/></g></svg>';
+  let songs = [];
+
+  const saved = SYB.LS.get('print', {});
+  $('paper').value = saved.paper || 'a4';
+  $('range').value = saved.range || '';
+  $('mirror').checked = saved.mirror !== false;
+  $('base').value = saved.base || SYB.BASE;
+
+  function qr(text) {
+    const q = qrcode(0, 'M');
+    q.addData(text); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  function pick() {
+    const r = $('range').value.trim();
+    if (!r) return songs;
+    const want = new Set();
+    for (const part of r.split(',')) {
+      const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!m) continue;
+      const a = +m[1], b = m[2] ? +m[2] : a;
+      for (let i = Math.min(a, b); i <= Math.max(a, b); i++) want.add(String(i));
+    }
+    return songs.filter(s => want.has(s.card));
+  }
+
+  function render() {
+    SYB.LS.set('print', { paper: $('paper').value, range: $('range').value, mirror: $('mirror').checked, base: $('base').value });
+    let base = $('base').value.trim() || SYB.BASE;
+    if (!base.endsWith('/')) base += '/';
+    const list = pick();
+    const paper = $('paper').value;
+    let html = '';
+    for (let p = 0; p < list.length; p += 9) {
+      const page = list.slice(p, p + 9);
+      while (page.length < 9) page.push(null);
+      const pg = p / 9 + 1;
+      html += `<div class="sheet ${paper}"><div class="tag">Page ${pg} fronts</div>` + page.map(s => s ? `
+        <div class="c front">
+          <div class="logo">${BOLT}<span class="name">Shoot Your Bolt</span></div>
+          <div class="qr">${qr(base + '?c=' + s.card)}</div>
+          <div class="num">No. ${esc(s.card.padStart(3, '0'))}</div>
+          <div class="band"></div>
+        </div>` : '<div class="c empty"></div>').join('') + '</div>';
+      const backs = [];
+      for (let r = 0; r < 3; r++) {
+        const row = page.slice(r * 3, r * 3 + 3);
+        backs.push(...($('mirror').checked ? row.reverse() : row));
+      }
+      html += `<div class="sheet ${paper}"><div class="tag">Page ${pg} backs</div>` + backs.map(s => s ? `
+        <div class="c back">
+          <div class="num">No. ${esc(s.card.padStart(3, '0'))}</div>
+          <div class="artist">${esc(s.artist)}</div>
+          <div class="year">${esc(s.year)}</div>
+          <div class="title">${esc(s.title)}</div>
+          <div class="bolt">${BOLT}</div>
+        </div>` : '<div class="c empty"></div>').join('') + '</div>';
+    }
+    $('sheets').innerHTML = html;
+    $('msg').textContent = list.length ? list.length + ' cards on ' + Math.ceil(list.length / 9) * 2 + ' pages.' : 'No cards match.';
+  }
+
+  async function check() {
+    const box = $('check');
+    box.hidden = false;
+    if (!SYB.clientId() || !SYB.loggedIn()) {
+      box.innerHTML = '<p>Log in to Spotify on <a href="./">the player page</a> first (in this same browser), then come back.</p>';
+      return;
+    }
+    box.innerHTML = '<p>Looking up songs...</p>';
+    const rows = [];
+    const out = [];
+    for (const s of songs) {
+      try {
+        const t = await SYB.resolve(s);
+        const by = t.artists.map(a => a.name).join(', ');
+        rows.push(`<tr><td>${esc(s.card)}</td><td>${esc(s.title)}<br><small>${esc(s.artist)}</small></td><td><a href="${esc(t.external_urls.spotify)}" target="_blank" rel="noopener">${esc(t.name)}</a><br><small>${esc(by)}, ${esc(t.album.name)} (${esc((t.album.release_date || '').slice(0, 4))})</small></td></tr>`);
+        out.push([s.card, s.artist, s.title, s.year, 'https://open.spotify.com/track/' + t.id, s.skip || '']);
+      } catch (e) {
+        rows.push(`<tr><td>${esc(s.card)}</td><td>${esc(s.title)}<br><small>${esc(s.artist)}</small></td><td class="bad">${esc(e.message)}</td></tr>`);
+        out.push([s.card, s.artist, s.title, s.year, s.spotify, s.skip || '']);
+      }
+    }
+    const csv = 'card,artist,title,year,spotify,skip\n' + out.map(r => r.map(v => /[",]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\n');
+    box.innerHTML = '<h2>What Spotify will play</h2><p>Tap a song to hear it in Spotify. If one is the wrong version, find the right one in Spotify, choose Share, Copy song link, and paste it into the spotify column of songs.csv.</p><table><thead><tr><th>Card</th><th>Your list</th><th>Spotify match</th></tr></thead><tbody>' + rows.join('') + '</tbody></table><p style="margin-top:14px">The song list with every Spotify link filled in (optional, it locks in these versions):</p><textarea readonly id="csvOut"></textarea>';
+    $('csvOut').value = csv;
+  }
+
+  for (const id of ['paper', 'mirror']) $(id).addEventListener('change', render);
+  for (const id of ['range', 'base']) $(id).addEventListener('input', render);
+  $('printBtn').addEventListener('click', () => window.print());
+  $('checkBtn').addEventListener('click', check);
+
+  SYB.loadSongs().then(s => { songs = s; render(); }).catch(e => { $('msg').textContent = e.message; });
+}
+</script>
+</body>
+</html>
