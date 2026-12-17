@@ -54,6 +54,11 @@ code{background:#fff;color:var(--deep);border-radius:8px;padding:8px 10px;displa
 a{color:var(--hot2)}
 ol{margin:0;padding-left:22px;color:var(--soft)}
 ol li{margin:4px 0}
+.scan{background:var(--hot);font:400 26px/1 Anton,Impact,sans-serif;text-transform:uppercase;min-height:72px}
+#scanner{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#scanner video{width:100%;max-width:480px;aspect-ratio:1;object-fit:cover;border-radius:18px;border:4px solid var(--hot)}
+#scanner p{color:#fff;text-align:center}
+#scanner button{max-width:480px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -91,7 +96,8 @@ ol li{margin:4px 0}
   <!-- No card scanned -->
   <section class="view" id="vHome">
     <h2>Scan a card</h2>
-    <p>Point this phone's camera at the QR code on a song card. Or type the card number.</p>
+    <p>Scan the QR code on a song card, or type its number.</p>
+    <button class="scan" type="button" data-scan>Scan a card</button>
     <form class="next" data-go><input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Card number" aria-label="Card number"><button type="submit">Go</button></form>
     <a class="btn small" href="cards.html">Print the cards</a>
   </section>
@@ -119,7 +125,8 @@ ol li{margin:4px 0}
       <small id="aSpotify"></small>
     </div>
     <div id="nextBox" hidden>
-      <p style="margin-bottom:8px">Next song: scan the next card with the camera, or type its number.</p>
+      <button class="scan" type="button" data-scan style="margin-bottom:12px">Scan next card</button>
+      <p style="margin-bottom:8px">Or type the next card number:</p>
       <form class="next" data-go><input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Card number" aria-label="Next card number"><button type="submit">Go</button></form>
     </div>
   </section>
@@ -154,7 +161,15 @@ ol li{margin:4px 0}
   </section>
 </main>
 
+<div id="scanner" hidden>
+  <video id="scanVideo" playsinline muted></video>
+  <p id="scanMsg">Point the camera at the card's QR code</p>
+  <button type="button" id="scanClose">Cancel</button>
+</div>
+<canvas id="scanCanvas" hidden></canvas>
+
 <script src="config.js"></script>
+<script src="jsQR.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -327,6 +342,46 @@ ol li{margin:4px 0}
     s.src = 'https://sdk.scdn.co/spotify-player.js';
     document.body.appendChild(s);
   }
+
+  // ---------- In-page QR scanner ----------
+  let scanStream = null, scanLoop = null;
+  function stopScan() {
+    cancelAnimationFrame(scanLoop); scanLoop = null;
+    if (scanStream) for (const t of scanStream.getTracks()) t.stop();
+    scanStream = null; $('scanner').hidden = true;
+  }
+  function cardFromText(t) {
+    let m = String(t).match(/[?&#]c(?:ard)?=(\d+)/) || String(t).match(/^\s*(\d+)\s*$/);
+    return m ? m[1] : null;
+  }
+  async function startScan() {
+    $('scanner').hidden = false; $('scanMsg').textContent = 'Point the camera at the card\'s QR code';
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    } catch (e) {
+      $('scanMsg').textContent = 'The camera is blocked. Allow camera access for this page in your browser settings, or type the card number instead.';
+      return;
+    }
+    const v = $('scanVideo'), c = $('scanCanvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+    v.srcObject = scanStream; await v.play().catch(() => {});
+    const tick = () => {
+      if (!scanStream) return;
+      if (v.readyState >= 2 && v.videoWidth) {
+        const w = 480, h = Math.round(v.videoHeight * w / v.videoWidth);
+        c.width = w; c.height = h; ctx.drawImage(v, 0, 0, w, h);
+        const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+        if (code) {
+          const n = cardFromText(code.data);
+          if (n) { if (navigator.vibrate) navigator.vibrate(60); stopScan(); goCard(n); return; }
+          $('scanMsg').textContent = 'That QR code isn\'t a Shoot Your Bolt card';
+        }
+      }
+      scanLoop = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  for (const b of document.querySelectorAll('[data-scan]')) b.addEventListener('click', () => { pause(currentDev); startScan(); });
+  $('scanClose').addEventListener('click', stopScan);
 
   // ---------- Wiring ----------
   for (const b of document.querySelectorAll('.clip')) b.addEventListener('click', () => play(+b.dataset.ms, b));

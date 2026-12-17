@@ -72,7 +72,7 @@ To check every song at once, open `cards.html`, choose **More options**, then **
 - Scan a card with the phone's normal camera app. The page opens on that card.
 - Press **Shoot your bolt!** after the table answers "Are you ready to play?".
 - **2 seconds** and **10 seconds** always play from the very start of the song. **Full song** lets it run. **Stop** stops it.
-- **Reveal** shows artist, title and year. Then scan the next card.
+- **Reveal** shows artist, title and year. Then press **Scan next card** to scan the next one without leaving the page (the first time, allow camera access).
 - Spotify plays through the phone's Spotify app. To use a Bluetooth or smart speaker, connect the phone to it as usual, or pick it under **Settings > Play songs on**.
 
 ## If something goes wrong
