@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shoot Your Bolt cards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1f1b4d;--hot:#ff5a3c;--ink:#15123a}
+:root{--bg:#3B2A17;--hot:#5A1F12;--ink:#3B2A17;--par:#EFE5C8;--gold:#C9A24A}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:#e9e7f7;color:var(--ink)}
-.controls{background:var(--bg);color:#fff;padding:20px}
+body{margin:0;font:17px/1.45 'IM Fell English',Georgia,serif;background:#2A1D10;color:var(--ink)}
+.controls{background:var(--bg);color:#E9DCB8;padding:20px;border-bottom:3px solid var(--gold)}
 .controls .in{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.controls h1{font:400 36px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
-.controls p{margin:0;color:#c9c5f0;max-width:70ch}
+.controls h1{font:400 36px/1.1 'Uncial Antiqua',Georgia,serif;margin:0}
+.controls p{margin:0;color:#D8C9A3;max-width:70ch}
 .opts{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
-label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;color:#c9c5f0}
+label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:#D8C9A3}
 label.chk{flex-direction:row;align-items:center;gap:8px;min-height:44px}
-input[type=text],select{font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:0;min-height:44px}
+input[type=text],select{font:16px 'IM Fell English',Georgia,serif;padding:10px;border-radius:6px;border:2px solid var(--ink);background:#E9DCB8;color:var(--ink);min-height:44px}
 input[type=checkbox]{width:22px;height:22px}
-button,.btn{font:800 17px Inter,sans-serif;border:0;border-radius:12px;min-height:48px;padding:0 20px;cursor:pointer;background:var(--hot);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
-button.alt,.btn.alt{background:#3a3480}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#msg{font-weight:600;color:#ffd0c6}
+button,.btn{font:18px 'IM Fell English',Georgia,serif;border:2px solid var(--gold);border-radius:6px;min-height:48px;padding:0 20px;cursor:pointer;background:var(--hot);color:#E9DCB8;text-decoration:none;display:inline-flex;align-items:center}
+button.alt,.btn.alt{background:#E9DCB8;color:var(--ink);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#msg{font-style:italic;color:var(--gold)}
 .check{max-width:1000px;margin:20px auto;padding:0 20px}
-.check table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+.check table{width:100%;border-collapse:collapse;background:#E9DCB8;border-radius:12px;overflow:hidden;font-size:14px}
 .check td,.check th{padding:8px 10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
 .check .bad{color:#c0261b;font-weight:600}
 .check textarea{width:100%;height:160px;font:13px ui-monospace,monospace;margin-top:10px}
@@ -35,20 +35,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .sheet.letter{width:215.9mm;height:279.4mm}
 .sheet .tag{position:absolute;top:3mm;left:0;right:0;text-align:center;font-size:8pt;color:#999}
 .c{width:63mm;height:88mm;outline:.2mm dashed #bbb;outline-offset:-.1mm;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center}
-.front{justify-content:space-between;padding:5mm 4mm 4mm}
+.front{justify-content:center;gap:4mm;padding:6mm 5mm;background:var(--par)}
 .front .logo{display:flex;align-items:center;gap:2mm}
-.front .logo svg{width:11mm;height:11mm}
-.front .name{font:400 15pt/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.3pt;color:var(--bg)}
+.front .name{font:400 13.5pt/1 'Uncial Antiqua',Georgia,serif;color:var(--hot)}
 .front .qr{width:44mm;height:44mm}
 .front .qr svg{width:100%;height:100%;display:block}
-.front .num{font:400 13pt/1 Anton,Impact,sans-serif;color:var(--hot);letter-spacing:1pt}
-.front .band{position:absolute;left:0;right:0;bottom:0;height:2.5mm;background:var(--bg)}
-.back{justify-content:center;text-align:center;padding:6mm 5mm;gap:3mm;background:#fff}
-.back .num{position:absolute;top:4mm;left:0;right:0;font:400 10pt/1 Anton,Impact,sans-serif;color:#999;letter-spacing:1pt}
-.back .artist{font:800 11pt/1.15 Inter,sans-serif;text-transform:uppercase;color:#5a54a8}
-.back .year{font:400 40pt/1 Anton,Impact,sans-serif;color:var(--hot)}
-.back .title{font:400 17pt/1.1 Anton,Impact,sans-serif;color:var(--ink)}
-.back .bolt{position:absolute;bottom:3mm;width:8mm;height:8mm;opacity:.35}
+.front .num{font:13pt/1 'IM Fell English',Georgia,serif;color:var(--ink);letter-spacing:1pt}
+.front .band{position:absolute;inset:2.5mm;border:.5mm solid var(--ink);outline:.3mm solid var(--hot);outline-offset:-1.2mm;pointer-events:none}
+.back{justify-content:center;text-align:center;padding:7mm 6mm;gap:3mm;background:var(--par)}
+.back .num{position:absolute;bottom:5mm;left:0;right:0;font:9pt/1 'IM Fell English',Georgia,serif;color:#6E5236;letter-spacing:1pt}
+.back .artist{font:11pt/1.15 'IM Fell English',Georgia,serif;text-transform:uppercase;letter-spacing:1.5pt;color:var(--ink)}
+.back .year{font:400 40pt/1 'Uncial Antiqua',Georgia,serif;color:var(--hot)}
+.back .title{font:italic 16pt/1.15 'IM Fell English',Georgia,serif;color:var(--ink)}
+.back .frame{position:absolute;inset:2.5mm;border:.5mm solid var(--ink);outline:.3mm solid var(--hot);outline-offset:-1.2mm;pointer-events:none}
 .empty{outline:none}
 @page{margin:0}
 @media print{
@@ -75,7 +74,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <a class="btn alt" href="./">Back to the player</a>
     </div>
     <details>
-      <summary style="cursor:pointer;color:#c9c5f0;min-height:44px;display:flex;align-items:center">More options</summary>
+      <summary style="cursor:pointer;color:#D8C9A3;min-height:44px;display:flex;align-items:center">More options</summary>
       <div class="opts" style="margin-top:8px">
         <label style="flex:1">Web address the QR codes open<input type="text" id="base" style="width:100%"></label>
         <button type="button" class="alt" id="checkBtn">Check songs on Spotify</button>
@@ -94,7 +93,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const BOLT = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-45 50 50)" fill="#ff5a3c"><rect x="14" y="46" width="62" height="8"/><polygon points="74,34 98,50 74,66 80,50"/><polygon points="14,46 30,46 22,28 6,28"/><polygon points="14,54 30,54 22,72 6,72"/></g></svg>';
   let songs = [];
 
   const saved = SYB.LS.get('print', {});
@@ -135,9 +133,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       const pg = p / 9 + 1;
       html += `<div class="sheet ${paper}"><div class="tag">Page ${pg} fronts</div>` + page.map(s => s ? `
         <div class="c front">
-          <div class="logo">${BOLT}<span class="name">Shoot Your Bolt</span></div>
+          <div class="logo"><span class="name">Shoot your Bolt</span></div>
           <div class="qr">${qr(base + '?c=' + s.card)}</div>
-          <div class="num">No. ${esc(s.card.padStart(3, '0'))}</div>
+          <div class="num">Nº ${esc(s.card.padStart(3, '0'))}</div>
           <div class="band"></div>
         </div>` : '<div class="c empty"></div>').join('') + '</div>';
       const backs = [];
@@ -147,11 +145,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       }
       html += `<div class="sheet ${paper}"><div class="tag">Page ${pg} backs</div>` + backs.map(s => s ? `
         <div class="c back">
-          <div class="num">No. ${esc(s.card.padStart(3, '0'))}</div>
+          <div class="num">Nº ${esc(s.card.padStart(3, '0'))}</div>
           <div class="artist">${esc(s.artist)}</div>
           <div class="year">${esc(s.year)}</div>
           <div class="title">${esc(s.title)}</div>
-          <div class="bolt">${BOLT}</div>
+          <div class="frame"></div>
         </div>` : '<div class="c empty"></div>').join('') + '</div>';
     }
     $('sheets').innerHTML = html;
