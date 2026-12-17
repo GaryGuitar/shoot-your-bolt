@@ -71,13 +71,13 @@ To check every song at once, open `cards.html`, choose **More options**, then **
 
 - Scan a card with the phone's normal camera app. The page opens on that card.
 - Press **Shoot your bolt!** after the table answers "Are you ready to play?".
-- **1 second** and **10 seconds** always play from the very start of the song. **Full song** lets it run. **Stop** stops it.
+- **2 seconds** and **10 seconds** always play from the very start of the song. **Full song** lets it run. **Stop** stops it.
 - **Reveal** shows artist, title and year. Then scan the next card.
 - Spotify plays through the phone's Spotify app. To use a Bluetooth or smart speaker, connect the phone to it as usual, or pick it under **Settings > Play songs on**.
 
 ## If something goes wrong
 
 - **"Spotify isn't awake on this phone"**: open the Spotify app, play and pause any song, come back, and press the button again. Phones put Spotify to sleep after a while.
-- **The 1 second clip is too long or too short**: under **Settings**, move the "Clip timing" slider. Right makes clips shorter.
+- **The 2 second clip is too long or too short**: under **Settings**, move the "Clip timing" slider. Right makes clips shorter.
 - **"Spotify refused"**: the account playing isn't Premium, or isn't added under User Management (see Step 2.5).
 - **Spoiler warning**: the Spotify app and the phone's lock screen show the song name. Keep the DJ phone's screen facing the DJ.
