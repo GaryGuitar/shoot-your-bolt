@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f2b">
+<title>Christmas Eve dinner</title>
+<style>
+  :root {
+    --red: #7a1f2b; --green: #1f5a3d; --cream: #fbf7f0; --ink: #222;
+    --muted: #6b6b6b; --line: #e6dfd3; --done: #a3a3a3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream); color: var(--ink); font-size: 17px; line-height: 1.4;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--red); color: #fff;
+    padding: 12px 16px 0; padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  header h1 { font-size: 19px; margin: 0 0 2px; }
+  header .sub { font-size: 13px; opacity: .85; margin-bottom: 8px; }
+  nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    flex: 0 0 auto; border: 0; background: transparent; color: #fff; opacity: .75;
+    font-size: 15px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer;
+  }
+  nav button.active { opacity: 1; border-bottom-color: #f3c969; font-weight: 600; }
+  main { max-width: 680px; margin: 0 auto; padding: 12px 12px 80px; }
+  .progress { font-size: 14px; color: var(--muted); margin: 4px 4px 12px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .bar div { height: 100%; background: var(--green); width: 0; transition: width .2s; }
+  h2 { font-size: 16px; color: var(--green); margin: 20px 4px 6px; text-transform: uppercase; letter-spacing: .03em; }
+  .note { font-size: 15px; color: var(--muted); margin: 4px 4px 10px; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+  label.item {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+    border-top: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  label.item:first-child { border-top: 0; }
+  label.item input { width: 24px; height: 24px; flex: 0 0 24px; margin: 0; accent-color: var(--green); }
+  .time { font-weight: 700; color: var(--red); min-width: 48px; font-variant-numeric: tabular-nums; }
+  .txt b { font-weight: 600; }
+  .oven { display: inline-block; margin-top: 4px; font-size: 13px; background: #fdf0e1; color: #8a4b0f; padding: 2px 8px; border-radius: 10px; }
+  label.item.checked .txt, label.item.checked .time { color: var(--done); text-decoration: line-through; }
+  label.item.checked .oven { opacity: .5; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: #f4efe6; font-weight: 600; }
+  .recipe { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px 12px; margin-bottom: 12px; }
+  .recipe h3 { font-size: 17px; margin: 12px 0 6px; color: var(--red); }
+  .recipe ol, .recipe ul { padding-left: 20px; margin: 6px 0; }
+  .recipe li { margin: 4px 0; }
+  .reset { display: block; margin: 28px auto 0; background: none; border: 1px solid var(--line); color: var(--muted); padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+  section { display: none; }
+  section.active { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Christmas Eve dinner</h1>
+  <div class="sub">Thu 24 Dec · 7 people · starter 19:30, main 19:50</div>
+  <nav id="tabs"></nav>
+</header>
+<main id="main"></main>
+
+<script>
+// Each item: string, or [time, text, ovenNote]
+const DATA = [
+  {
+    id: "shop", tab: "Shopping",
+    intro: "Already sorted, so don't buy: the turkey, the leg of lamb, the pumpkin pie (Andrew is making it), drinks and kitchen basics. Woolworths is best for duck fat, chipolatas, sprouts, parsnips and fresh sage. Shop on 22 or 23 Dec, early if you can.",
+    groups: [
+      { title: "Fresh vegetables and herbs", items: [
+        "Roasting potatoes (Mondial or similar), 2kg bag",
+        "Brussels sprouts, about 700g (usually 2 punnets)",
+        "Parsnips, about 600g",
+        "Carrots, 1kg bag",
+        "Red cabbage, 1 small head, about 1kg",
+        "Brown onions, 1kg bag",
+        "Red onion, 1",
+        "Granny Smith apples, 2",
+        "Garlic, 2 bulbs",
+        "Lemons, 2",
+        "Fresh sage, 1 punnet (backup: dried sage)",
+        "Fresh thyme, 1 punnet",
+        "Fresh rosemary, 1 punnet (lamb)"
+      ]},
+      { title: "Butchery and deli", items: [
+        "Pork chipolatas, about 24 (backup: cocktail pork sausages)",
+        "Streaky bacon, about 400g (usually 2 packs)",
+        "Pork sausage meat or plain pork sausages, about 450g",
+        "Duck fat, 1 tub, about 300g (backup: goose fat or sunflower oil)"
+      ]},
+      { title: "Dairy and eggs", items: [
+        "Full cream milk, 1 litre",
+        "Fresh cream, 250ml",
+        "Eggs, 6",
+        "Mature cheddar, 200g block",
+        "Parmesan or Grana Padano, about 80g"
+      ]},
+      { title: "Starter trimmings (your choice)", note: "About 50g cheese and 40g meat each: roughly 350g cheese and 300g meat in total.", items: [
+        "Cream cheese, 1 tub (faces and buttons on the men)",
+        "Soft cheese, such as brie or camembert",
+        "Something sharp or blue, such as blue cheese or aged gouda",
+        "Goat's cheese or feta log (optional)",
+        "Charcuterie, 2 or 3 packs (prosciutto, salami, coppa)",
+        "Extras: grapes, fig preserve or onion marmalade, olives, cornichons"
+      ]},
+      { title: "Bakery", items: [
+        "White sandwich loaf, 1 (buy ahead; day-old is best)"
+      ]},
+      { title: "Groceries and spices", items: [
+        "Cranberry sauce, 1 jar, about 250g",
+        "Chicken stock, 1 litre or a pack of stock cubes",
+        "Red wine vinegar, 1 small bottle",
+        "Whole cloves, 1 small packet",
+        "Bay leaves, 1 small packet",
+        "Nutmeg",
+        "Ground cinnamon and ground cloves",
+        "Mustard powder (such as Colman's)",
+        "Cayenne pepper or smoked paprika"
+      ]},
+      { title: "Check the cupboard first", items: [
+        "Cornflour (Maizena)",
+        "Brown sugar",
+        "Honey",
+        "Kitchen string and a skewer for the neck flap",
+        "Meat thermometer",
+        "Baking paper",
+        "Foil tray with lid, for the sliced lamb",
+        "Cool bag, for the lamb",
+        "Olive oil",
+        "Gingerbread man cutter, about 8cm"
+      ]}
+    ]
+  },
+  {
+    id: "wed", tab: "Wed 23",
+    intro: "Prep day: about 3 to 4 hours, in any order. Recipes are in the Recipes tab.",
+    groups: [
+      { title: "Prep", items: [
+        "<b>Bake the cheese shortbread men.</b> Cool fully, store in an airtight tin. Decorate on Thursday.",
+        "<b>Make the braised red cabbage.</b> Cool, cover, fridge.",
+        "<b>Make the sage and onion stuffing.</b> Cool, fridge. Not in the turkey until Thursday.",
+        "<b>Make breadcrumbs</b> for the bread sauce from day-old white bread. Sealed bag.",
+        "<b>Turkey thaw check:</b> legs move freely, no ice in the cavity. Take out the giblets and neck. Pat dry, back in the fridge uncovered.",
+        "<b>Giblet stock</b> (if there were giblets): neck and giblets (not liver), 1 onion, 1 carrot, bay leaf, 1.2 litres water. Simmer 1 hour, strain, cool, fridge.",
+        "<b>Wrap the pigs in blankets:</b> half a rasher of bacon round each chipolata, seam down on a lined tray, cover, fridge.",
+        "<b>Prep the veg:</b> peel and cut parsnips and carrots into batons; trim and halve sprouts. Bag them, fridge.",
+        "<b>Lamb:</b> if it was frozen, check it has thawed. Make fridge room for the cooked lamb on Thursday.",
+        "<b>Check the oven:</b> put every tray and dish in the cold oven to make sure they fit.",
+        "<b>Check the kit:</b> thermometer, foil, baking paper, skewer, serving dishes, gravy jug, cranberry bowl.",
+        "<b>Clear fridge space</b> for the turkey, veg and starter platters.",
+        "<b>Load shedding:</b> check Thursday's schedule. If a slot falls between 15:00 and 20:00, tell Andrew."
+      ]}
+    ]
+  },
+  {
+    id: "thu", tab: "Thu 24",
+    intro: "Times are for a 3.5kg turkey. Oven: conventional temperature, fan in brackets.",
+    groups: [
+      { title: "Morning", items: [
+        ["09:30", "<b>Lamb</b> out of the fridge. Stud with garlic slivers and rosemary sprigs, rub with olive oil, salt and pepper. Sit it on a sliced onion in a tin."],
+        ["10:00", "Oven on.", "220°C (200°C fan)"],
+        ["10:15", "<b>Lamb in.</b> After 20 minutes, turn down without opening the door.", "Middle shelf · then 180°C (160°C fan)"],
+        ["11:25", "<b>Lamb out</b> at 55°C in the thickest part (about 11:25 for 2kg; see Lamb tab). Cool on a board. Oven off.", ""],
+        ["11:30", "Lamb juices: tin on the hob, add 250ml hot stock, scrape, simmer 2 minutes, strain into a jug, cool."],
+        ["", "Peel potatoes (2kg), cut into egg-sized chunks, leave in cold water."],
+        ["", "Set the table."],
+        ["", "Make the starter platters, cover, fridge. Keep the cream cheese for the men until later."],
+        ["", "Cranberry sauce into a bowl, cover, fridge."],
+        ["", "Halve 1 onion and stick 6 cloves into it for the bread sauce."],
+        ["13:30", "Lamb and juices into the fridge (no more than 2 hours out)."]
+      ]},
+      { title: "Afternoon and evening", items: [
+        ["14:45", "Turkey and stuffing out of the fridge.", "Oven off and empty by 15:00"],
+        ["15:15", "Oven on. Stuffing loosely into the <b>neck end only</b>, skin flap over, skewer it. Half a lemon and half an onion in the main cavity. Rub skin with butter, salt and pepper. Rest of the stuffing into a buttered dish.", "Heating to 190°C (170°C fan)"],
+        ["15:45", "<b>Turkey in</b>, breast up, loosely covered with foil.", "Low shelf, centre"],
+        ["17:00", "Bread sauce step 1: milk, clove onion, bay and peppercorns just to the boil, off the heat, cover, leave."],
+        ["17:15", "Foil off the turkey. Baste."],
+        ["17:45", "<b>Stuffing dish in.</b>", "Middle shelf"],
+        ["17:50", "Potatoes into salted cold water, boil, simmer 8 minutes."],
+        ["18:00", "Start checking the turkey's temperature. Duck fat in a big tray into the oven. Drain potatoes, steam dry 2 min, shake to rough up.", "Fat tray: top shelf"],
+        ["18:15", "<b>Potatoes in</b> to the hot fat, turn to coat, salt.", "Top shelf"],
+        ["18:30", "<b>Turkey out</b> when the thigh reads 75°C (stuffing 70°C). Board, foil, tea towels, rest. Tin juices into a jug. Stuffing dish out, foil on. Turn potatoes.", "Turn up to 220°C (200°C fan)"],
+        ["18:40", "Gravy step 1: spoon fat off the juices (keep 2 tbsp in the tin). Tin on the hob, medium heat."],
+        ["18:50", "Parsnips and carrots: toss with 3 tbsp oil, salt, pepper, thyme."],
+        ["18:55", "<b>Parsnips and carrots in.</b>", "Middle shelf, left"],
+        ["19:00", "Red cabbage on a low hob with a splash of water, lid on. Starter platters out of the fridge."],
+        ["19:05", "<b>Pigs in blankets in.</b> Gravy step 2, then keep warm on the lowest hob.", "Top shelf, beside potatoes"],
+        ["19:10", "Sprouts: toss with oil, salt, pepper. Bread sauce step 2. Turn potatoes. Honey over the parsnips and carrots."],
+        ["19:15", "<b>Sprouts in.</b> Cream cheese onto the shortbread men.", "Middle shelf, right"],
+        ["19:25", "<b>Stuffing dish back in.</b> Warm the plates (hot water in the sink).", "Low shelf"],
+        ["19:30", "<b>Sit down: starter.</b> Oven and hobs keep going."],
+        ["19:35", "Carve the turkey. Resting juices into the gravy."],
+        ["19:40", "Everything out into warm dishes. Taste gravy and bread sauce, into jugs.", "Oven off, or 100°C to hold"],
+        ["19:50", "<b>Main course on the table</b> with the cranberry sauce. Take the pumpkin pie out of the fridge."],
+        ["", "After dinner: leftover turkey into a sealed container in the fridge (within 2 hours)."]
+      ]}
+    ],
+    extra: `
+      <h2>Oven at 19:25</h2>
+      <table>
+        <tr><th>Shelf</th><th>Left</th><th>Right</th></tr>
+        <tr><td>Top</td><td>Potatoes</td><td>Pigs in blankets</td></tr>
+        <tr><td>Middle</td><td>Parsnips and carrots</td><td>Sprouts</td></tr>
+        <tr><td>Low</td><td>Stuffing dish</td><td></td></tr>
+      </table>
+      <p class="note">If two trays don't fit side by side, cook the pigs in blankets 18:30 to 19:00 and keep them warm under foil.</p>
+      <h2>Turkey time by weight</h2>
+      <table>
+        <tr><th>Weight</th><th>Roast for</th><th>Turkey in at</th></tr>
+        <tr><td>3kg</td><td>2h 25m</td><td>16:05</td></tr>
+        <tr><td>3.5kg</td><td>2h 45m</td><td>15:45</td></tr>
+        <tr><td>4kg</td><td>3h 05m</td><td>15:25</td></tr>
+        <tr><td>4.5kg</td><td>3h 25m</td><td>15:05</td></tr>
+        <tr><td>5kg</td><td>3h 45m</td><td>14:45</td></tr>
+      </table>
+      <p class="note">Only the turkey-in time changes; 18:30 onwards stays the same. Not done at 18:30? Give it 15 minutes more and check again. It can rest 45 to 90 minutes.</p>
+      <h2>If things run late</h2>
+      <p class="note">Potatoes not crisp at 19:40: leave them 10 more minutes while everyone eats the starter. Gravy too thin: whisk 1 tsp cornflour into 1 tbsp cold water and stir it in.</p>`
+  },
+  {
+    id: "lamb", tab: "Lamb",
+    intro: "Roasted Thursday morning, a little pink, then sliced cold and reheated on Christmas Day at Andrew's parents'.",
+    groups: [
+      { title: "Thursday 24", items: [
+        ["09:30", "Out of the fridge. Garlic slivers and rosemary into small cuts, olive oil, salt, pepper. On a sliced onion in a tin."],
+        ["10:15", "In at 220°C (200°C fan), middle shelf. After 20 minutes, down to 180°C (160°C fan)."],
+        ["11:25", "Out at <b>55°C</b> in the thickest part, away from the bone (time depends on weight, below). Cool on a board."],
+        ["11:30", "Tin on the hob, 250ml hot stock, scrape, simmer 2 min, strain, cool."],
+        ["13:30", "Wrap the lamb and refrigerate, plus the juices."]
+      ]},
+      { title: "Slicing and packing (Thu night or Fri morning)", items: [
+        "Only once fully cold (at least 4 hours in the fridge). Slice across the grain, about 5mm.",
+        "Overlap the slices in the foil tray. Lift the white fat off the chilled juices, pour the juices over.",
+        "Lid or foil on tightly. Fridge, then cool bag for the drive."
+      ]},
+      { title: "Reheating on Christmas Day", items: [
+        "Out of the fridge 30 minutes before.",
+        "Covered, 160°C (140°C fan), 20 to 25 minutes until steaming hot in the middle (75°C).",
+        "Serve straight away with the juices. Reheat only once."
+      ]}
+    ],
+    extra: `
+      <h2>Lamb time by weight</h2>
+      <table>
+        <tr><th>Weight</th><th>Total roast</th><th>Out at</th></tr>
+        <tr><td>1.5kg</td><td>55m</td><td>11:10</td></tr>
+        <tr><td>2kg</td><td>1h 10m</td><td>11:25</td></tr>
+        <tr><td>2.5kg</td><td>1h 25m</td><td>11:40</td></tr>
+        <tr><td>3kg</td><td>1h 40m</td><td>11:55</td></tr>
+      </table>
+      <p class="note">Pink today, medium after reheating. Roasting it fully today would leave it dry.</p>`
+  },
+  {
+    id: "recipes", tab: "Recipes",
+    html: `
+      <div class="recipe"><h3>Cheese shortbread men</h3>
+        <p class="note">About 20 men with an 8cm cutter. Bake Wed 23.</p>
+        <ul><li>200g plain flour</li><li>150g cold butter, cubed</li><li>150g mature cheddar, finely grated</li><li>50g parmesan, finely grated</li><li>1 tsp mustard powder</li><li>Pinch of cayenne or smoked paprika, pinch of salt</li><li>1 egg yolk, 1 to 2 tbsp cold water</li></ul>
+        <ol><li>Rub the butter into the flour, mustard, cayenne and salt until like breadcrumbs.</li><li>Stir in the cheeses, then the yolk and just enough water to make a dough.</li><li>Flatten into a disc, wrap, chill 30 minutes.</li><li>Oven 180°C (160°C fan). Line two trays with baking paper.</li><li>Roll to 5mm, cut out the men, re-roll scraps once.</li><li>Chill the trays 10 minutes, then bake 12 to 15 minutes until golden at the edges.</li><li>Cool 5 minutes on the tray, then on a rack. Airtight tin.</li></ol>
+        <p class="note">To serve: cream cheese faces and buttons just before serving.</p></div>
+      <div class="recipe"><h3>Sage and onion stuffing</h3>
+        <ol><li>Soften 2 finely chopped onions in 30g butter, low heat, 10 minutes. Cool.</li><li>Mix with 450g sausage meat, 100g fresh white breadcrumbs, chopped fresh sage (or 2 tsp dried), zest of 1 lemon, 1 beaten egg, salt and pepper.</li><li>Fridge. Thursday: about a third in the neck end, the rest in a buttered dish.</li></ol></div>
+      <div class="recipe"><h3>Braised red cabbage</h3>
+        <ol><li>Shred 1 red cabbage (no core). Slice 1 red onion. Peel, core, chop 2 apples.</li><li>Melt 30g butter in a big lidded pan. Add everything with 3 tbsp brown sugar, 4 tbsp red wine vinegar, a pinch each of cinnamon and ground cloves, salt, pepper and 100ml water.</li><li>Lid on, simmer gently 1 hour to 1 hour 15, stirring now and then.</li><li>Cool, fridge. Thursday: reheat on a low hob with a splash of water, about 30 minutes.</li></ol></div>
+      <div class="recipe"><h3>Bread sauce</h3>
+        <ol><li>17:00: 600ml full cream milk, onion with 6 cloves, bay leaf and 6 peppercorns. Just to the boil, off the heat, cover, leave.</li><li>19:10: lift out the onion, bay and peppercorns. Stir in 100g breadcrumbs and 30g butter, low heat 5 to 10 minutes until thick.</li><li>Nutmeg, salt, 2 to 3 tbsp cream. Splash of milk if too thick.</li></ol></div>
+      <div class="recipe"><h3>Gravy</h3>
+        <ol><li>Spoon most fat off the tin juices, keep 2 tbsp in the tin.</li><li>Tin on the hob, medium. Stir in 2 tbsp plain flour, 1 minute, scrape up the brown bits.</li><li>Whisk in 750ml hot giblet stock (or cube stock) and the juices. Simmer 5 minutes.</li><li>Strain into a pan, keep warm. Add the resting juices at 19:35. Season.</li></ol></div>
+      <div class="recipe"><h3>Roast veg</h3>
+        <ul><li><b>Potatoes:</b> parboil 8 min, steam dry, rough up, into very hot duck fat. Turn at 18:30 and 19:10.</li><li><b>Parsnips and carrots:</b> 45 min at 220°C, 1 to 2 tbsp honey for the last 30.</li><li><b>Sprouts:</b> halved, oil, salt, 25 min at 220°C, cut side down.</li><li><b>Pigs in blankets:</b> 35 min at 220°C, turn once.</li></ul></div>
+      <div class="recipe"><h3>Food safety</h3>
+        <ul><li>Don't wash the raw turkey. Wash hands, boards and knives after raw meat.</li><li>Keep raw turkey and sausage meat away from the starter platters.</li><li>Leftovers in the fridge within 2 hours.</li></ul></div>`
+  }
+];
+
+const KEY = "xmas-eve-2026-ticks";
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { ticks = {}; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(ticks));
+
+const tabsEl = document.getElementById("tabs");
+const mainEl = document.getElementById("main");
+
+function render() {
+  mainEl.innerHTML = "";
+  tabsEl.innerHTML = "";
+  DATA.forEach((sec) => {
+    const btn = document.createElement("button");
+    btn.textContent = sec.tab;
+    btn.dataset.id = sec.id;
+    btn.onclick = () => show(sec.id);
+    tabsEl.appendChild(btn);
+
+    const s = document.createElement("section");
+    s.id = "s-" + sec.id;
+    let html = "";
+    if (sec.groups) html += `<div class="progress"><span class="count"></span><div class="bar"><div></div></div></div>`;
+    if (sec.intro) html += `<p class="note">${sec.intro}</p>`;
+    (sec.groups || []).forEach((g, gi) => {
+      html += `<h2>${g.title}</h2>`;
+      if (g.note) html += `<p class="note">${g.note}</p>`;
+      html += `<div class="card">`;
+      g.items.forEach((it, ii) => {
+        const id = `${sec.id}-${gi}-${ii}`;
+        const [time, text, oven] = Array.isArray(it) ? it : ["", it, ""];
+        const on = !!ticks[id];
+        html += `<label class="item${on ? " checked" : ""}"><input type="checkbox" data-id="${id}"${on ? " checked" : ""}>` +
+          (time ? `<span class="time">${time}</span>` : (Array.isArray(it) ? `<span class="time"></span>` : "")) +
+          `<span class="txt">${text}${oven ? `<br><span class="oven">${oven}</span>` : ""}</span></label>`;
+      });
+      html += `</div>`;
+    });
+    if (sec.extra) html += sec.extra;
+    if (sec.html) html += sec.html;
+    if (sec.groups) html += `<button class="reset" data-reset="${sec.id}">Clear ticks on this page</button>`;
+    s.innerHTML = html;
+    mainEl.appendChild(s);
+  });
+  updateCounts();
+}
+
+function updateCounts() {
+  DATA.forEach((sec) => {
+    if (!sec.groups) return;
+    const s = document.getElementById("s-" + sec.id);
+    const boxes = s.querySelectorAll("input[type=checkbox]");
+    const done = [...boxes].filter((b) => b.checked).length;
+    s.querySelector(".count").textContent = `${done} of ${boxes.length} done`;
+    s.querySelector(".bar div").style.width = (100 * done / boxes.length) + "%";
+  });
+}
+
+mainEl.addEventListener("change", (e) => {
+  const b = e.target;
+  if (!b.dataset || !b.dataset.id) return;
+  if (b.checked) ticks[b.dataset.id] = 1; else delete ticks[b.dataset.id];
+  b.closest("label").classList.toggle("checked", b.checked);
+  save();
+  updateCounts();
+});
+
+mainEl.addEventListener("click", (e) => {
+  const id = e.target.dataset && e.target.dataset.reset;
+  if (!id) return;
+  Object.keys(ticks).forEach((k) => { if (k.startsWith(id + "-")) delete ticks[k]; });
+  save();
+  render();
+  show(id);
+});
+
+function show(id) {
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === "s-" + id));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.id === id));
+  localStorage.setItem(KEY + "-tab", id);
+  window.scrollTo(0, 0);
+}
+
+render();
+show(localStorage.getItem(KEY + "-tab") || "shop");
+</script>
+</body>
+</html>
